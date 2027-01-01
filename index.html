@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006b70">
+<meta name="description" content="تابع دخلك ومصروفاتك وأهدافك الشهرية بسهولة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Budget</title>
+<style>
+:root{--teal:#006b70;--teal2:#00858a;--pale:#e5f3f3;--ink:#123b3d;--muted:#607b7c;--line:#d7e7e7;--bg:#ffffff;--white:#fff;--red:#bd4d4d;--shadow:0 8px 24px #06484a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}header{background:linear-gradient(120deg,#004f55,#007b80);color:#fff;padding:24px 18px 28px;border-radius:0 0 24px 24px}header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}header p{margin:7px 0 0;color:#e0f5f4;font-size:13px}.wrap{max-width:760px;margin:auto;padding:14px}.monthbar{display:flex;align-items:center;gap:8px;margin:0 0 12px}.monthbar input{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}.metric small{color:var(--muted);display:block}.metric strong{display:block;font-size:23px;margin-top:5px;color:var(--teal);font-variant-numeric:tabular-nums}.section-title{font-size:17px;margin:4px 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #a5d9d4;border-color:var(--teal)}button{border:0;border-radius:10px;padding:10px 13px;background:var(--teal);color:#fff;font:inherit;cursor:pointer}button.secondary{background:var(--pale);color:var(--teal)}button.danger{background:#faeeee;color:var(--red)}button.small{padding:7px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.progress{height:9px;background:#eaf1f0;border-radius:20px;overflow:hidden;margin:9px 0}.progress span{height:100%;display:block;background:var(--teal2);width:0}.budgetrow{padding:10px 0;border-bottom:1px solid var(--line)}.budgetrow:last-child{border:0}.budgetrow input{max-width:125px;text-align:left;direction:ltr;padding:8px}.task{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}.task.done span{text-decoration:line-through;color:#8ca09e}.entry{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.pill{font-size:11px;background:var(--pale);color:var(--teal);padding:4px 8px;border-radius:30px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.notice{background:#fff9e9;border:1px solid #f0e3bd;color:#715b22;padding:10px;border-radius:12px;font-size:12px;margin-top:10px}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 24px}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.forms{display:grid;grid-template-columns:1fr 1fr;gap:12px}.forms .full{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Budget</h1><p>Designed by Abdelrhman Makld</p><p>تابع دخلك ومصروفاتك وأهدافك الشهرية بسهولة</p></div><span style="font-size:30px">◉</span></div></header>
+<main class="wrap">
+<div class="monthbar"><label for="month" class="muted">الشهر</label><input id="month" type="month"></div>
+<section class="grid three">
+<div class="card metric"><small>إجمالي الدخل</small><strong id="incomeTotal">0 ج</strong></div>
+<div class="card metric"><small>المصروف الفعلي</small><strong id="spentTotal">0 ج</strong></div>
+<div class="card metric"><small>المتبقي من الدخل</small><strong id="remaining">0 ج</strong></div>
+</section>
+<section class="card">
+<div class="row"><h2 class="section-title">إعدادات الشهر</h2><span class="pill">قابلة للتعديل</span></div>
+<div class="forms">
+<div class="field"><label>الدخل الأساسي (جنيه)</label><input id="baseIncome" type="number" min="0" step="1" placeholder="اكتب دخلك هنا"></div>
+<div class="field full"><label>الدخل الإضافي</label>
+<div id="extraIncomeList"></div>
+<div class="actions"><button type="button" class="secondary small" id="addExtraIncome">＋ إضافة دخل إضافي</button></div>
+</div>
+</div>
+<div class="muted">غيّر الدخل حسب قبضك الفعلي؛ الأرقام والملخصات ستتحدث تلقائياً.</div>
+</section>
+<section class="card">
+<h2 class="section-title">إضافة حركة مالية</h2>
+<div class="forms">
+<div class="field full"><label>نوع الحركة</label><input id="entryName" type="text" placeholder="اكتب نوع الحركة بنفسك: مواصلات، وجبة، دخل إضافي"></div>
+<div class="field"><label>المبلغ بالجنيه</label><input id="entryAmount" type="number" min="1" step="1" placeholder="مثلاً 150"></div>
+<div class="field"><label>التاريخ</label><input id="entryDate" type="date"></div>
+<div class="field full"><label>ملاحظة (اختياري)</label><input id="entryNote" placeholder="مثلاً مواصلات أو وجبة"></div>
+</div>
+<button id="addEntry">حفظ الحركة</button>
+</section>
+<section class="card">
+<h2 class="section-title">تفاصيل المصروفات</h2>
+<div id="expenseDetails"><div class="empty">لا توجد مصروفات مسجلة لهذا الشهر.</div></div>
+</section>
+<section class="card">
+<h2 class="section-title">كل الحركات المسجلة</h2>
+<div id="entriesList"><div class="empty">لا توجد حركات مسجلة لهذا الشهر.</div></div>
+</section>
+<div class="actions"><button id="shareSummary">صورة ملخص الشهر ومشاركتها</button><button id="installApp" class="secondary" hidden>تثبيت Budget</button></div>
+<div class="notice" id="storageNotice">بياناتك محفوظة على هذا الجهاز ويمكنك استخدام التطبيق دون إنترنت بعد تحميله أول مرة. لم تتم إضافة المزامنة السحابية أو الحسابات بعد؛ لا تحذف بيانات المتصفح قبل تصدير نسخة احتياطية.</div>
+<div class="muted" id="connectionStatus" role="status" aria-live="polite" style="margin-top:8px">حالة الاتصال: جارٍ التحقق…</div>
+</main><footer>Budget • Designed by Abdelrhman Makld</footer>
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem("myBudgetDB")||"{}");
+let month=new Date().toISOString().slice(0,7);
+function state(){
+ if(!db[month])db[month]={baseIncome:0,extraIncomes:[],entries:[]};
+ let s=db[month];
+ if(!Array.isArray(s.extraIncomes)){
+   s.extraIncomes=[];
+   if(Number(s.extraIncome)>0)s.extraIncomes.push({name:"دخل إضافي سابق",amount:Number(s.extraIncome)});
+   delete s.extraIncome;
+ }
+ if(!Array.isArray(s.entries))s.entries=[];
+ return s
+}
+function save(){localStorage.setItem("myBudgetDB",JSON.stringify(db));render()}
+function num(v){return Math.max(0,Number(v)||0)}
+function money(v){return Math.round(v).toLocaleString("en-US")+" ج"}
+function totals(){let s=state(),extra=s.extraIncomes.reduce((a,e)=>a+num(e.amount),0),inc=num(s.baseIncome)+extra+s.entries.filter(e=>e.type==="income").reduce((a,e)=>a+e.amount,0),spent=s.entries.filter(e=>e.type==="expense").reduce((a,e)=>a+e.amount,0);return{inc,spent,remaining:inc-spent,extra}}
+function render(){let s=state(),t=totals();$("baseIncome").value=s.baseIncome? s.baseIncome:"";$("incomeTotal").textContent=money(t.inc);$("spentTotal").textContent=money(t.spent);$("remaining").textContent=money(t.remaining);
+$("extraIncomeList").innerHTML=s.extraIncomes.length?s.extraIncomes.map((item,i)=>`<div class="row" style="gap:8px;margin:7px 0"><input aria-label="مصدر الدخل الإضافي" data-extra-name="${i}" value="${esc(item.name||"")}" placeholder="مثلاً مكافأة أو شغل إضافي" style="flex:1"><input aria-label="مبلغ الدخل الإضافي" data-extra-amount="${i}" type="number" min="0" step="1" value="${num(item.amount)||""}" placeholder="المبلغ" style="max-width:125px"><button type="button" class="danger small" data-extra-del="${i}">حذف</button></div>`).join(""):'<div class="empty">لم تضف أي دخل إضافي لهذا الشهر.</div>';
+ const expenses=s.entries.filter(e=>e.type==="expense"), grouped={};
+ expenses.forEach(e=>{const k=e.name||"مصروف";grouped[k]=(grouped[k]||0)+num(e.amount)});
+ const expenseRows=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
+ $("expenseDetails").innerHTML=expenseRows.length?expenseRows.map(([name,amount])=>`<div class="entry"><span>${esc(name)}</span><strong>${money(amount)}</strong></div>`).join(""):'<div class="empty">لا توجد مصروفات مسجلة لهذا الشهر.</div>';
+ $("entriesList").innerHTML=s.entries.length?s.entries.map((e,i)=>`<div class="entry"><div style="min-width:0;flex:1"><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><strong>${esc(e.name||"حركة مالية")}</strong><span class="pill">${e.type==="income"?"دخل":"مصروف"}</span></div><div class="muted">${esc(e.date||"")} ${e.note? " • "+esc(e.note):""}</div></div><div style="display:flex;align-items:center;gap:8px"><strong style="color:${e.type==="income"?"#00815b":"#bd4d4d"}">${e.type==="income"?"+":"−"} ${money(e.amount)}</strong><button type="button" class="danger small" data-entry-del="${i}">حذف</button></div></div>`).join(""):'<div class="empty">لا توجد حركات مسجلة لهذا الشهر.</div>';
+}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("month").value=month;$("entryDate").value=new Date().toISOString().slice(0,10);
+$("month").addEventListener("change",e=>{month=e.target.value||month;render()});
+$("baseIncome").addEventListener("change",e=>{state().baseIncome=num(e.target.value);save()});
+$("extraIncomeList").addEventListener("change",e=>{
+ let s=state(),i;
+ if(e.target.dataset.extraName!==undefined){i=Number(e.target.dataset.extraName);s.extraIncomes[i].name=e.target.value.trim();save()}
+ if(e.target.dataset.extraAmount!==undefined){i=Number(e.target.dataset.extraAmount);s.extraIncomes[i].amount=num(e.target.value);save()}
+});
+$("extraIncomeList").addEventListener("click",e=>{
+ if(e.target.dataset.extraDel!==undefined){state().extraIncomes.splice(Number(e.target.dataset.extraDel),1);save()}
+});
+$("addExtraIncome").onclick=()=>{state().extraIncomes.push({name:"",amount:0});save();let fields=$("extraIncomeList").querySelectorAll('input[data-extra-name]');if(fields.length)fields[fields.length-1].focus()};
+
+$("addEntry").onclick=()=>{let amount=num($("entryAmount").value),name=$("entryName").value.trim();if(!name){alert("اكتب نوع الحركة الأول");return}if(!amount){alert("اكتب مبلغ صحيح الأول");return}let incomeWords=/دخل|راتب|إيراد|قبض|مكافأة|تحصيل/i;let type=incomeWords.test(name)?"income":"expense";state().entries.push({type,amount,name,date:$("entryDate").value||month+"-01",note:$("entryNote").value.trim()});$("entryAmount").value="";$("entryName").value="";$("entryNote").value="";save()};
+$("entriesList").addEventListener("click",e=>{if(e.target.dataset.entryDel!==undefined){state().entries.splice(Number(e.target.dataset.entryDel),1);save()}});
+function download(data,name,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function drawSummary(){
+ const s=state(),t=totals(),incomeEntries=s.entries.filter(e=>e.type==="income"),expenseEntries=s.entries.filter(e=>e.type!=="income");
+ const grouped={};expenseEntries.forEach(e=>{let k=e.name||e.category||"مصروف";grouped[k]=(grouped[k]||0)+Number(e.amount||0)});
+ const rows=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
+ const W=1000, lineH=46, headerH=270, detailH=Math.max(190,rows.length*lineH+125), H=headerH+detailH+60;
+ const c=document.createElement("canvas");c.width=W*2;c.height=H*2;const x=c.getContext("2d");x.scale(2,2);x.fillStyle="#f4f9f8";x.fillRect(0,0,W,H);
+ function rounded(px,py,pw,ph,r,fill,stroke){x.beginPath();x.roundRect(px,py,pw,ph,r);x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1;x.stroke()}}
+ function txt(v,px,py,size=25,color="#123b3d",weight="400",align="right"){x.font=`${weight} ${size}px Tahoma, Arial`;x.fillStyle=color;x.textAlign=align;x.direction="rtl";x.fillText(String(v),px,py)}
+ rounded(24,20,W-48,headerH-30,24,"#ffffff","#d7e7e7");rounded(24,20,W-48,105,24,"#006b70");txt("Budget | الملخص الشهري",W-65,65,34,"#ffffff","700");txt(month,65,65,22,"#e5f3f3","600","left");
+ const metrics=[{l:"إجمالي الدخل",v:money(t.inc)},{l:"المتبقي",v:money(t.remaining)},{l:"إجمالي المصروفات",v:money(t.spent)}];metrics.forEach((m,i)=>{let px=55+i*300;rounded(px,150,270,105,18,"#e5f3f3");txt(m.l,px+245,188,20,"#607b7c","600");txt(m.v,px+245,230,29,"#006b70","700")});
+ txt("تفاصيل المصروفات الشهرية حسب النوع والعنوان",W-65,headerH+18,26,"#123b3d","700");rounded(24,headerH+35,W-48,detailH-45,20,"#ffffff","#d7e7e7");
+ txt("عنوان المصروف",W-70,headerH+70,17,"#607b7c","700");txt("الإجمالي",80,headerH+70,17,"#607b7c","700","left");
+ if(rows.length){rows.forEach(([name,val],i)=>{let yy=headerH+112+i*lineH;txt(name,W-70,yy,20,"#123b3d","600");txt(money(val),80,yy,20,"#006b70","700","left");x.strokeStyle="#e4eeee";x.beginPath();x.moveTo(60,yy+15);x.lineTo(W-60,yy+15);x.stroke()})}else txt("لا توجد مصروفات مسجلة",W/2,headerH+125,21,"#607b7c","400","center");
+ txt("تم إنشاء الملخص من بيانات هذا الشهر داخل التطبيق",W/2,H-18,14,"#607b7c","400","center");return new Promise(resolve=>c.toBlob(resolve,"image/png"));
+}
+$("shareSummary").onclick=async()=>{try{const blob=await drawSummary();if(!blob){alert("تعذر إنشاء الصورة على هذا المتصفح");return}const file=new File([blob],`Budget-summary-${month}.png`,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Budget",text:`الملخص المالي لشهر ${month}`})}else{download(blob,`Budget-summary-${month}.png`,"image/png");alert("تم تجهيز صورة الملخص. تقدر تفتحها من التنزيلات وتشاركها.")}}catch(err){if(err.name!=="AbortError")alert("تعذر مشاركة الصورة؛ جرّب حفظها مرة أخرى.")}};
+// طلب الاحتفاظ بالتخزين المحلي قدر الإمكان حتى لا يحذفه المتصفح تلقائياً.
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(()=>{});
+}
+
+// حالة الاتصال: التطبيق يحتفظ ببياناته محلياً ويعمل دون اتصال بعد التخزين المؤقت.
+function updateConnectionStatus(){
+ const el=$("connectionStatus");
+ if(el) el.textContent = navigator.onLine ? "حالة الاتصال: متصل بالإنترنت" : "حالة الاتصال: غير متصل — يمكنك متابعة تسجيل بياناتك على هذا الجهاز";
+}
+window.addEventListener("online",updateConnectionStatus);
+window.addEventListener("offline",updateConnectionStatus);
+updateConnectionStatus();
+
+// تسجيل عامل الخدمة لتخزين واجهة التطبيق وملفاتها للعمل دون إنترنت.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+
+// إظهار زر التثبيت في المتصفحات التي تدعم مطالبة التثبيت.
+let deferredInstallPrompt=null;
+const installButton=$("installApp");
+window.addEventListener("beforeinstallprompt",(event)=>{
+ event.preventDefault(); deferredInstallPrompt=event;
+ if(installButton) installButton.hidden=false;
+});
+if(installButton){
+ installButton.addEventListener("click",async()=>{
+  if(!deferredInstallPrompt){alert("لتثبيت Budget افتح قائمة المتصفح واختر إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.");return;}
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null; installButton.hidden=true;
+ });
+}
+window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;});
+render();
+</script></body></html>
